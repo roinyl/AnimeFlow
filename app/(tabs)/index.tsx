@@ -1,6 +1,3 @@
-import React from 'react';
-import { ActivityIndicator, FlatList, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { AnimeCard } from '@/src/components/AnimeCard';
 import { ScreenFrame } from '@/src/components/ScreenFrame';
 import { useApp } from '@/src/context/AppContext';
@@ -8,6 +5,9 @@ import { useAppTheme } from '@/src/context/ThemeContext';
 import { ANIME_GENRES, useAnimeCatalog } from '@/src/hooks/useAnimeCatalog';
 import { theme } from '@/src/theme';
 import { useThemedStyles } from '@/src/useThemedStyles';
+import { LinearGradient } from 'expo-linear-gradient';
+import React from 'react';
+import { ActivityIndicator, FlatList, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 
 export default function DiscoverScreen() {
   const styles = useThemedStyles(baseStyles);
@@ -35,7 +35,7 @@ export default function DiscoverScreen() {
   }
 
   return (
-    <ScreenFrame scroll={false} contentStyle={styles.screen}>
+    <ScreenFrame scroll={!wide} contentStyle={[styles.screen, !wide && styles.mobileScreen]}>
       {showHero ? <LinearGradient colors={['#44266E', '#26203F', '#171B2D']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.hero, wide && styles.heroWide, compact && styles.heroCompact]}>
         <View style={styles.heroGlow} />
         <View style={styles.heroText}>
@@ -54,9 +54,9 @@ export default function DiscoverScreen() {
         ) : null}
       </LinearGradient> : null}
 
-      <View style={[styles.catalogLayout, wide && styles.catalogLayoutWide]}>
+      <View style={[styles.catalogLayout, wide && styles.catalogLayoutWide, !wide && styles.mobileCatalogLayout]}>
         <CatalogControls catalog={catalog} desktop={wide} availableHeight={height - (showHero ? (compact ? 240 : 380) : 100)} />
-        <View style={styles.results}>
+        <View style={[styles.results, !wide && styles.mobileResults]}>
           <View style={styles.sectionHeading}>
             <View>
               <Text style={styles.sectionEyebrow}>{catalog.genre ? `GENRE · ${catalog.genre.toUpperCase()}` : 'LE CATALOGUE'}</Text>
@@ -73,9 +73,26 @@ export default function DiscoverScreen() {
             <View style={styles.messageBox}><Text style={styles.messageTitle}>Le catalogue ne répond pas.</Text><Text style={styles.message}>{catalog.error}</Text><Pressable accessibilityRole="button" onPress={catalog.reload} style={styles.retry}><Text style={styles.retryText}>Réessayer</Text></Pressable></View>
           ) : catalog.items.length === 0 ? (
             <View style={styles.messageBox}><Text style={styles.messageTitle}>Aucun anime trouvé</Text><Text style={styles.message}>Essaie un autre titre ou choisis un autre genre.</Text></View>
+          ) : !wide ? (
+            <View style={styles.mobileList}>
+              {catalog.items.map((item) => (
+                <AnimeCard
+                  key={item.id}
+                  anime={item}
+                  wide={false}
+                  isFavorite={favorites.some((favorite) => favorite.animeId === item.id)}
+                  onFavorite={user ? () => void toggleFavorite(item) : undefined}
+                />
+              ))}
+              {catalog.loadingMore ? <ActivityIndicator color={accent} style={{ padding: 18 }} /> : catalog.hasNextPage ? (
+                <Pressable accessibilityRole="button" onPress={() => void catalog.loadMore()} style={styles.loadMoreButton}>
+                  <Text style={styles.loadMoreText}>Afficher plus d’animes</Text>
+                </Pressable>
+              ) : null}
+            </View>
           ) : (
             <FlatList
-              key={columns > 1 ? `catalog-grid-${columns}` : 'catalog-list'}
+              key={`catalog-grid-${columns}`}
               style={styles.list}
               data={catalog.items}
               keyExtractor={(item) => String(item.id)}
@@ -135,6 +152,7 @@ function GenreChip({ label, selected, vertical = false, onPress }: { label: stri
 
 const baseStyles = StyleSheet.create({
   screen: { flex: 1, paddingTop: 20, paddingBottom: 8 },
+  mobileScreen: { flex: 0, paddingBottom: 52 },
   hero: { minHeight: 225, borderRadius: 25, padding: 20, marginBottom: 22, overflow: 'hidden', justifyContent: 'center' },
   heroWide: { minHeight: 260, paddingHorizontal: 30, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   heroCompact: { minHeight: 135, paddingVertical: 16, marginBottom: 16 },
@@ -161,6 +179,7 @@ const baseStyles = StyleSheet.create({
   featuredMuted: { color: '#C6C1D0', fontWeight: '500' },
   catalogLayout: { flex: 1, minHeight: 0 },
   catalogLayoutWide: { flexDirection: 'row', alignItems: 'stretch', gap: 22 },
+  mobileCatalogLayout: { flex: 0, flexDirection: 'column', minHeight: 0, paddingBottom: 20 },
   filterPanel: { padding: 14, backgroundColor: '#FFFFFF', borderRadius: 20, borderWidth: 1, borderColor: '#EAE7F0', marginBottom: 18, shadowColor: '#33245C', shadowOpacity: 0.05, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 2 },
   filterPanelDesktop: { width: 244, flexShrink: 0, alignSelf: 'flex-start', marginBottom: 0, padding: 16 },
   filterHeading: { color: theme.text, fontSize: 15, fontWeight: '900', marginBottom: 12 },
@@ -186,13 +205,14 @@ const baseStyles = StyleSheet.create({
   filterFooter: { flexDirection: 'row', alignItems: 'flex-start', gap: 7, marginTop: 15, paddingTop: 13, borderTopColor: '#F0EEF3', borderTopWidth: 1 },
   filterFooterMark: { color: theme.purple, fontSize: 11 },
   results: { flex: 1, minWidth: 0, minHeight: 0 },
+  mobileResults: { flex: 0, minHeight: 0 },
   sectionHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 13, marginTop: 0 },
   sectionEyebrow: { color: theme.purple, fontSize: 9, fontWeight: '900', letterSpacing: 1.25, marginBottom: 5 },
   sectionTitle: { color: theme.text, fontSize: 22, fontWeight: '900', letterSpacing: -0.7 },
   sectionHint: { color: '#85818E', fontSize: 10, marginTop: 4 },
   liveBadge: { color: '#21856F', fontSize: 8, fontWeight: '900', letterSpacing: 0.7, backgroundColor: '#E0F5EF', paddingHorizontal: 9, paddingVertical: 6, borderRadius: 12, overflow: 'hidden' },
   list: { flex: 1 },
-  listContent: { paddingBottom: 30 },
+  mobileList: { width: '100%', paddingBottom: 20 },
   gridRow: { gap: 14, justifyContent: 'flex-start' },
   loading: { padding: 34, alignItems: 'center', gap: 12 },
   messageBox: { backgroundColor: theme.surface, padding: 20, borderRadius: 16, borderWidth: 1, borderColor: theme.border, marginTop: 12 },
@@ -201,4 +221,7 @@ const baseStyles = StyleSheet.create({
   retry: { alignSelf: 'flex-start', marginTop: 12, padding: 9 },
   retryText: { color: theme.purple, fontWeight: '800' },
   inlineError: { color: '#B83350', backgroundColor: '#FFF0F3', padding: 11, borderRadius: 10, fontSize: 11, marginBottom: 10 },
+  mobileList: { flex: 1, paddingBottom: 30 },
+  loadMoreButton: { alignSelf: 'center', marginTop: 4, marginBottom: 16, paddingHorizontal: 18, paddingVertical: 12, borderRadius: 12, backgroundColor: '#F0EBFB' },
+  loadMoreText: { color: '#6843C0', fontSize: 12, fontWeight: '900' },
 });
