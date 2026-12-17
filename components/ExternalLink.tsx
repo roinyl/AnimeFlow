@@ -1,22 +1,24 @@
-import { Link } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
-import type { ComponentProps } from 'react';
-import { Platform } from 'react-native';
+import React from 'react';
+import { Linking, Pressable, StyleSheet, Text } from 'react-native';
 
-export function ExternalLink(props: Omit<ComponentProps<typeof Link>, 'href'> & { href: string }) {
+export function ExternalLink({ href, label }: { href: string; label: string }) {
+  async function openLink() {
+    try {
+      await Linking.openURL(href);
+    } catch (error) {
+      console.warn('Impossible d’ouvrir le lien externe.', error);
+    }
+  }
+
   return (
-    <Link
-      target="_blank"
-      {...props}
-      href={props.href}
-      onPress={(e) => {
-        if (Platform.OS !== 'web') {
-          // Prevent the default behavior of linking to the default browser on native.
-          e.preventDefault();
-          // Open the link in an in-app browser.
-          WebBrowser.openBrowserAsync(props.href as string);
-        }
-      }}
-    />
+    <Pressable accessibilityRole="link" onPress={() => void openLink()} style={({ pressed }) => [styles.link, pressed && styles.pressed]}>
+      <Text style={styles.label}>{label}</Text>
+    </Pressable>
   );
 }
+
+const styles = StyleSheet.create({
+  link: { alignSelf: 'flex-start', paddingVertical: 5 },
+  label: { color: '#BFA2FF', fontSize: 11, fontWeight: '800' },
+  pressed: { opacity: 0.65 },
+});

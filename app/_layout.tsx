@@ -1,10 +1,12 @@
 import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import 'react-native-reanimated';
 
-import { useColorScheme } from '@/components/useColorScheme';
+import { AppProvider } from '@/src/context/AppContext';
+import { AppThemeProvider, useAppTheme } from '@/src/context/ThemeContext';
 
 export {
   // Catch any errors thrown by the Layout component.
@@ -39,17 +41,18 @@ export default function RootLayout() {
     return null;
   }
 
-  return <RootLayoutNav />;
+  return <AppThemeProvider><AppProvider><RootLayoutNav /></AppProvider></AppThemeProvider>;
 }
 
 function RootLayoutNav() {
-  const colorScheme = useColorScheme();
-
+  const { mode } = useAppTheme();
+  const dark = mode === 'dark';
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
+    <ThemeProvider value={dark ? DarkTheme : DefaultTheme}>
+      <StatusBar style={dark ? 'light' : 'dark'} />
+      <Stack screenOptions={{ contentStyle: { backgroundColor: dark ? '#0E101B' : '#F6F5F9' } }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="anime/[id]" options={{ headerShown: false }} />
       </Stack>
     </ThemeProvider>
   );

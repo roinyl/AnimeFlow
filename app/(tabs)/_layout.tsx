@@ -1,70 +1,62 @@
-import { SymbolView } from 'expo-symbols';
-import { Link, Tabs } from 'expo-router';
-import { Platform, Pressable } from 'react-native';
-
-import Colors from '@/constants/Colors';
-import { useColorScheme } from '@/components/useColorScheme';
-import { useClientOnlyValue } from '@/components/useClientOnlyValue';
+import { Tabs } from 'expo-router';
+import { StyleSheet, Text, useWindowDimensions } from 'react-native';
+import { theme } from '@/src/theme';
+import { useAppTheme } from '@/src/context/ThemeContext';
+import { useThemedStyles } from '@/src/useThemedStyles';
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
-
+  const styles = useThemedStyles(baseStyles);
+  const { mode } = useAppTheme();
+  const { width } = useWindowDimensions();
+  const desktop = width >= 900;
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme].tint,
-        // Disable the static render of the header on web
-        // to prevent a hydration error in React Navigation v6.
-        headerShown: useClientOnlyValue(false, true),
+        headerShown: false,
+        tabBarActiveTintColor: mode === 'dark' ? '#BDA8FF' : theme.purple,
+        tabBarInactiveTintColor: mode === 'dark' ? '#A6A5B6' : theme.muted,
+        tabBarStyle: [styles.bar, desktop && styles.hiddenBar],
+        tabBarLabelStyle: styles.label,
+        sceneStyle: { backgroundColor: mode === 'dark' ? '#0E101B' : theme.background },
       }}>
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Tab One',
-          tabBarIcon: ({ color }) => (
-            <SymbolView
-              name={{
-                ios: 'chevron.left.forwardslash.chevron.right',
-                android: 'code',
-                web: 'code',
-              }}
-              tintColor={color}
-              size={28}
-            />
-          ),
-          headerRight: () => (
-            <Link href="/modal" asChild>
-              <Pressable style={{ marginRight: 15 }}>
-                {({ pressed }) => (
-                  <SymbolView
-                    name={{ ios: 'info.circle', android: 'info', web: 'info' }}
-                    size={25}
-                    tintColor={Colors[colorScheme].text}
-                    style={{ opacity: pressed ? 0.5 : 1 }}
-                  />
-                )}
-              </Pressable>
-            </Link>
-          ),
+          title: 'Découvrir',
+          tabBarLabel: 'Découvrir',
+          tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 19 }}>⌕</Text>,
         }}
       />
       <Tabs.Screen
-        name="two"
+        name="watchlist"
         options={{
-          title: 'Tab Two',
-          tabBarIcon: ({ color }) => (
-            <SymbolView
-              name={{
-                ios: 'chevron.left.forwardslash.chevron.right',
-                android: 'code',
-                web: 'code',
-              }}
-              tintColor={color}
-              size={28}
-            />
-          ),
+          title: 'Ma watchlist',
+          tabBarLabel: 'Watchlist',
+          tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 17 }}>▤</Text>,
+        }}
+      />
+      <Tabs.Screen
+        name="collection"
+        options={{
+          title: 'Collection',
+          tabBarLabel: 'Collection',
+          tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 18 }}>♡</Text>,
+        }}
+      />
+      <Tabs.Screen
+        name="profile"
+        options={{
+          title: 'Mon compte',
+          tabBarLabel: 'Mon compte',
+          tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 17 }}>◉</Text>,
         }}
       />
     </Tabs>
   );
 }
+
+const baseStyles = StyleSheet.create({
+  bar: { height: 68, paddingTop: 7, paddingBottom: 8, backgroundColor: '#FFFFFF', borderTopColor: '#E8E5EF', borderTopWidth: 1 },
+  hiddenBar: { display: 'none' },
+  label: { fontSize: 10, fontWeight: '700' },
+});

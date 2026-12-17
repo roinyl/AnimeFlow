@@ -1,40 +1,51 @@
 import { Link, Stack } from 'expo-router';
-import { StyleSheet } from 'react-native';
-
-import { Text, View } from '@/components/Themed';
+import { StyleSheet, Text, View } from 'react-native';
+import { theme } from '@/src/theme';
+import { useThemedStyles } from '@/src/useThemedStyles';
 
 export default function NotFoundScreen() {
+  const styles = useThemedStyles(baseStyles);
   return (
     <>
-      <Stack.Screen options={{ title: 'Oops!' }} />
+      <Stack.Screen options={{ title: 'Page introuvable', headerShown: false }} />
       <View style={styles.container}>
-        <Text style={styles.title}>This screen doesn't exist.</Text>
-
-        <Link href="/" style={styles.link}>
-          <Text style={styles.linkText}>Go to home screen!</Text>
+        <Text style={styles.symbol}>404</Text>
+        <Text style={styles.title}>Cette page n’existe pas.</Text>
+        <Text style={styles.description}>On dirait que cette route s’est perdue dans un autre univers.</Text>
+        <Link href="/(tabs)" style={styles.link}>
+          <Text style={styles.linkText}>Retour à la découverte</Text>
         </Link>
       </View>
     </>
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     padding: 20,
+    backgroundColor: theme.background,
   },
+  symbol: { color: theme.purple, fontSize: 64, fontWeight: '900' },
   title: {
-    fontSize: 20,
-    fontWeight: 'bold',
+    color: theme.text,
+    fontSize: 22,
+    fontWeight: '900',
+    marginTop: 10,
   },
+  description: { color: theme.muted, textAlign: 'center', marginTop: 8, lineHeight: 20 },
   link: {
-    marginTop: 15,
-    paddingVertical: 15,
+    marginTop: 22,
+    paddingVertical: 13,
+    paddingHorizontal: 18,
+    backgroundColor: theme.purple,
+    borderRadius: 12,
   },
   linkText: {
-    fontSize: 14,
-    color: '#2e78b7',
+    fontSize: 13,
+    color: '#FFFFFF',
+    fontWeight: '800',
   },
 });
