@@ -12,7 +12,7 @@ import type { Anime } from '@/src/models/anime';
 import { animeToLibraryEntry } from '@/src/models/anime';
 import type { AnimeReview, Favorite, WatchItem, WatchStatus } from '@/src/models/library';
 import { clampRating } from '@/src/models/library';
-import { db } from '@/src/services/firebase';
+import { auth, db } from '@/src/services/firebase';
 
 export type LibraryCollection = 'favorites' | 'watchlist' | 'reviews';
 
@@ -109,4 +109,16 @@ export async function updateReview(uid: string, id: string, rating: number, body
 
 export async function deleteReview(uid: string, id: string) {
   await deleteDoc(doc(userCollection(uid, 'reviews'), id));
+}
+
+export async function deleteUserLibrary(uid: string) {
+  if (!auth?.currentUser) throw new Error('Aucun utilisateur connecté.');
+  if (auth.currentUser.uid !== uid) throw new Error('Tu ne peux supprimer que tes propres données.');
+
+  const names: LibraryCollection[] = ['favorites', 'watchlist', 'reviews'];
+
+  for (const name of names) {
+    const snapshot = await getDocs(userCollection(uid, name));
+    await Promise.all(snapshot.docs.map((item) => deleteDoc(item.ref)));
+  }
 }

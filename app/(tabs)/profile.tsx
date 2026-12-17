@@ -3,7 +3,8 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 
 import { ActionButton } from '@/src/components/ActionButton';
 import { ScreenFrame } from '@/src/components/ScreenFrame';
 import { useApp } from '@/src/context/AppContext';
-import { signIn, signOutUser, signUp } from '@/src/services/authService';
+import { deleteAuthenticatedUser, reauthenticateAccount, signIn, signOutUser, signUp } from '@/src/services/authService';
+import { deleteUserLibrary } from '@/src/services/libraryService';
 import { firebaseConfigured } from '@/src/services/firebase';
 import { theme } from '@/src/theme';
 import { useAppTheme } from '@/src/context/ThemeContext';
@@ -16,6 +17,8 @@ export default function ProfileScreen() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
@@ -38,6 +41,27 @@ export default function ProfileScreen() {
     finally { setBusy(false); }
   }
 
+  async function removeAccount() {
+    if (!user) return;
+
+    setBusy(true);
+    setError('');
+    setMessage('');
+
+    try {
+      await reauthenticateAccount(deletePassword);
+      await deleteUserLibrary(user.uid);
+      await deleteAuthenticatedUser();
+      setConfirmDelete(false);
+      setDeletePassword('');
+      setMessage('Ton compte et tes données ont été supprimés.');
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Suppression du compte impossible.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <ScreenFrame eyebrow="Ton profil" title={user ? 'Salut, ' + (user.displayName || 'otaku') : 'Ton compte'} subtitle="Connecte-toi pour garder tes listes et tes avis synchronisés.">
       {!firebaseConfigured ? (
@@ -52,6 +76,23 @@ export default function ProfileScreen() {
           <Text style={styles.panelTitle}>{user.displayName || 'Mon espace anime'}</Text><Text style={styles.copy}>{user.email}</Text>
           <View style={styles.stats}><Stat label="Favoris" value={favorites.length} /><Stat label="À voir" value={watchlist.length} /><Stat label="Avis" value={reviews.length} /></View>
           <ActionButton label="Me déconnecter" secondary busy={busy} onPress={() => void logout()} style={{ marginTop: 22 }} />
+
+          {confirmDelete ? (
+            <View style={styles.deletePanel}>
+              <Text style={styles.deleteTitle}>Supprimer définitivement ton compte ?</Text>
+              <Text style={styles.deleteCopy}>Cette action supprimera tes favoris, ta watchlist, tes avis et ton compte.</Text>
+              <Field label="Mot de passe" value={deletePassword} onChangeText={setDeletePassword} placeholder="Confirme avec ton mot de passe" secureTextEntry />
+              <ActionButton label="Supprimer mon compte" busy={busy} onPress={() => void removeAccount()} style={styles.deleteButton} />
+              <Pressable onPress={() => { setConfirmDelete(false); setDeletePassword(''); setError(''); }} style={styles.cancelDelete}>
+                <Text style={styles.cancelDeleteText}>Annuler</Text>
+              </Pressable>
+            </View>
+          ) : (
+            <Pressable onPress={() => { setConfirmDelete(true); setError(''); setMessage(''); }} style={styles.deleteLink}>
+              <Text style={styles.deleteLinkText}>Supprimer mon compte</Text>
+            </Pressable>
+          )}
+
           {error ? <Text style={styles.error}>{error}</Text> : null}
         </View>
       ) : (
@@ -110,5 +151,13 @@ const baseStyles = StyleSheet.create({
   success: { color: theme.mint, marginTop: 12, fontSize: 12 },
   switch: { alignSelf: 'center', padding: 14, marginTop: 4, cursor: 'pointer' } as any,
   switchText: { color: theme.purple, fontSize: 12, fontWeight: '800' },
+  deleteLink: { alignSelf: 'center', padding: 14, marginTop: 6 },
+  deleteLinkText: { color: theme.pink, fontSize: 12, fontWeight: '800' },
+  deletePanel: { marginTop: 18, padding: 16, borderRadius: 14, borderWidth: 1, borderColor: '#F1C8D2', backgroundColor: '#FFF7F9' },
+  deleteTitle: { color: '#A72D4A', fontSize: 14, fontWeight: '900' },
+  deleteCopy: { color: '#805465', fontSize: 12, lineHeight: 18, marginTop: 6 },
+  deleteButton: { marginTop: 14 },
+  cancelDelete: { alignSelf: 'center', padding: 12, marginTop: 4 },
+  cancelDeleteText: { color: theme.muted, fontSize: 12, fontWeight: '800' },
   footer: { color: '#8C8895', fontSize: 10, textAlign: 'center', marginTop: 26 },
 });

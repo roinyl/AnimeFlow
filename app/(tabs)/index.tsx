@@ -212,7 +212,8 @@ const baseStyles = StyleSheet.create({
   sectionHint: { color: '#85818E', fontSize: 10, marginTop: 4 },
   liveBadge: { color: '#21856F', fontSize: 8, fontWeight: '900', letterSpacing: 0.7, backgroundColor: '#E0F5EF', paddingHorizontal: 9, paddingVertical: 6, borderRadius: 12, overflow: 'hidden' },
   list: { flex: 1 },
-  mobileList: { width: '100%', paddingBottom: 20 },
+  listContent: { paddingBottom: 30 },
+  mobileList: { width: '100%', flex: 1, paddingBottom: 30 },
   gridRow: { gap: 14, justifyContent: 'flex-start' },
   loading: { padding: 34, alignItems: 'center', gap: 12 },
   messageBox: { backgroundColor: theme.surface, padding: 20, borderRadius: 16, borderWidth: 1, borderColor: theme.border, marginTop: 12 },
@@ -221,7 +222,6 @@ const baseStyles = StyleSheet.create({
   retry: { alignSelf: 'flex-start', marginTop: 12, padding: 9 },
   retryText: { color: theme.purple, fontWeight: '800' },
   inlineError: { color: '#B83350', backgroundColor: '#FFF0F3', padding: 11, borderRadius: 10, fontSize: 11, marginBottom: 10 },
-  mobileList: { flex: 1, paddingBottom: 30 },
   loadMoreButton: { alignSelf: 'center', marginTop: 4, marginBottom: 16, paddingHorizontal: 18, paddingVertical: 12, borderRadius: 12, backgroundColor: '#F0EBFB' },
   loadMoreText: { color: '#6843C0', fontSize: 12, fontWeight: '900' },
 });
